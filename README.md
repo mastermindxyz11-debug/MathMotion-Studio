@@ -40,7 +40,7 @@ Calculus| Derivatives
 
 1. Clone the repository
 
-git clone https://github.com/YOUR-USERNAME/MathMotion-Studio.git
+git clone https://github.com/mastermindxyz11-debug/MathMotion-Studio.git
 
 2. Open the project
 
