@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Viewport settings make the layout adapt to phones, tablets and computers. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>MathMotion Studio — Equation Animator</title>
+
+  <!-- MathJax renders LaTeX equations as crisp mathematical notation. -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    /* =========================================================
+       1. GLOBAL RESET AND THEME
+       ========================================================= */
+    :root {
+      color-scheme: dark;
+      --bg: #080b14;
+      --panel: #111827;
+      --panel-2: #0c1425;
+      --border: #27344b;
+      --text: #f5f7ff;
+      --muted: #9ba8c2;
+      --accent: #3978ed;
+      --accent-light: #75a7ff;
+      --radius: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: var(--text);
+      background: #25334c;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+
+    button:hover { background: #344b70; }
+    button:active { transform: scale(.98); }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent-light);
+      outline-offset: 3px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: #6094ff;
+    }
+    button.primary:hover { background: #2867d8; }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* =========================================================
+       2. APP SHELL AND HEADER
+       ========================================================= */
+    .app {
+      width: min(1500px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(12px, 2vw, 26px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .brand { min-width: 0; }
+    .brand-name {
+      color: var(--accent-light);
+      font-size: clamp(21px, 3vw, 29px);
+      font-weight: 800;
+      letter-spacing: -.7px;
+    }
+    .brand-subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(205px, 250px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .panel h2, .panel h3 {
+      margin: 0 0 14px;
+      font-size: 15px;
+    }
+
+    /* =========================================================
+       3. SIDEBAR
+       ========================================================= */
+    .sidebar-section + .sidebar-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .example-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .example-list button {
+      width: 100%;
+      text-align: left;
+    }
+
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      accent-color: var(--accent-light);
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: #8393ae;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* =========================================================
+       4. PREVIEW CANVAS
+       ========================================================= */
+    .main-area { min-width: 0; }
+
+    .preview {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      min-height: clamp(320px, 48vw, 560px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: clamp(18px, 4vw, 44px);
+      border: 1px solid #30415e;
+      border-radius: var(--radius);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(42, 79, 143, .42), transparent 52%),
+        linear-gradient(145deg, #101d35, #080b14 72%);
+    }
+
+    /* Subtle decorative grid on the canvas. */
+    .preview::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(130, 165, 220, .22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 165, 220, .22) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+    }
+
+    .preview-label, #equation, .step-info, .step-number {
+      position: relative;
+      z-index: 1;
+    }
+
+    .preview-label {
+      margin-bottom: clamp(22px, 5vw, 42px);
+      color: #91a6cb;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+    }
+
+    /*
+      The equation viewport may scroll horizontally for exceptionally
+      long formulas. This prevents the entire page from becoming wider
+      than a small phone screen.
+    */
+    .equation-viewport {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 10px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #526b91 transparent;
+    }
+
+    #equation {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      min-width: 0;
+      color: #fff;
+      font-size: clamp(20px, 3.5vw, 43px);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    #equation mjx-container {
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    .animate-in {
+      animation: equationEnter .65s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    @keyframes equationEnter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(.92);
+        filter: blur(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .step-info {
+      max-width: 720px;
+      margin-top: 26px;
+      color: #b0bfd8;
+      font-size: clamp(12px, 1.5vw, 15px);
+      line-height: 1.6;
+    }
+
+    .step-number {
+      margin-top: 12px;
+      color: var(--accent-light);
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    /* =========================================================
+       5. PLAYBACK BAR AND STATUS
+       ========================================================= */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .controls button { min-width: 88px; }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #25334c;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3978ed, #75c7ff);
+      transition: width .25s ease;
+    }
+
+    .footer {
+      padding: 22px 0 8px;
+      color: #71819c;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    /* =========================================================
+       6. TABLET LAYOUT
+       ========================================================= */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: minmax(175px, 210px) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .panel { padding: 14px; }
+      .preview { min-height: 390px; }
+    }
+
+    /* =========================================================
+       7. PHONE LAYOUT
+       ========================================================= */
+    @media (max-width: 650px) {
+      .app { padding: 12px; }
+      .topbar { align-items: flex-start; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .main-area { order: 1; }
+      .sidebar { order: 2; }
+      .preview {
+        min-height: clamp(300px, 76vw, 410px);
+        padding: 20px 12px;
+      }
+      .preview-label { margin-bottom: 20px; }
+      #equation { font-size: clamp(19px, 5.2vw, 30px); }
+      .controls { gap: 7px; }
+      .controls button {
+        flex: 1 1 28%;
+        min-width: 0;
+        padding: 11px 6px;
+        font-size: 12px;
+      }
+      .top-actions button { padding: 9px 10px; font-size: 12px; }
+    }
+
+    /* Very narrow phones. */
+    @media (max-width: 360px) {
+      .brand-subtitle { letter-spacing: 1px; font-size: 9px; }
+      .preview { min-height: 280px; }
+      .controls button { flex-basis: 42%; }
+    }
+
+    /* Respect the device's reduced-motion accessibility preference. */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Header: app name and presentation controls. -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-name">MathMotion Studio</div>
+        <div class="brand-subtitle">MATHEMATICAL ANIMATION ENGINE · V1.0</div>
+      </div>
+      <div class="top-actions">
+        <button id="fullscreenButton" type="button">Fullscreen</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sidebar: choose a built-in mathematical example and playback speed. -->
+      <aside class="panel sidebar">
+        <section class="sidebar-section">
+          <h2>Animation Library</h2>
+          <div class="example-list">
+            <button type="button" data-example="algebra">Algebra identity</button>
+            <button type="button" data-example="quadratic">Quadratic equation</button>
+            <button type="button" data-example="calculus">Calculus derivative</button>
+          </div>
+        </section>
+
+        <section class="sidebar-section">
+          <h3>Animation settings</h3>
+          <label class="setting-label" for="speed">
+            <span>Playback speed</span>
+            <strong id="speedValue">1.0×</strong>
+          </label>
+          <input id="speed" type="range" min="0.5" max="2.5" value="1" step="0.1">
+          <p class="hint">Choose an example, then use the playback controls to move through each mathematical step.</p>
+        </section>
+      </aside>
+
+      <!-- Main area: responsive equation canvas and playback controls. -->
+      <main class="main-area">
+        <section class="preview" id="preview" aria-label="Mathematical animation preview">
+          <div class="preview-label">MATHEMATICAL VISUALIZATION</div>
+
+          <!-- The viewport contains long equations without widening the page. -->
+          <div class="equation-viewport" id="equationViewport">
+            <div id="equation" aria-live="polite">Loading equation engine…</div>
+          </div>
+
+          <div class="step-info" id="description">Preparing the animation…</div>
+          <div class="step-number" id="stepNumber">Step 1</div>
+        </section>
+
+        <!-- Playback controls. -->
+        <div class="controls" aria-label="Animation controls">
+          <button id="previousButton" type="button">Previous</button>
+          <button id="playButton" class="primary" type="button">Play</button>
+          <button id="pauseButton" type="button">Pause</button>
+          <button id="nextButton" type="button">Next</button>
+          <button id="resetButton" type="button">Reset</button>
+        </div>
+
+        <!-- Progress bar and current status. -->
+        <div class="progress-track" aria-label="Animation progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-line">
+          <span id="animationName">Algebra identity</span>
+          <span id="playStatus">Ready</span>
+        </div>
+      </main>
+    </div>
+
+    <footer class="footer">
+      MathMotion Studio · A responsive mathematical animation prototype
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. EXAMPLE ANIMATION DATA
+       Each item contains a LaTeX equation and an explanation.
+       Add more objects to create additional animation steps.
+       ========================================================= */
+    const animations = {
+      algebra: {
+        title: "Algebra identity",
+        steps: [
+          { equation: "\\((a+b)^2\\)", description: "Start with the square of a binomial." },
+          { equation: "\\((a+b)(a+b)\\)", description: "Rewrite the square as multiplication." },
+          { equation: "\\(a(a+b)+b(a+b)\\)", description: "Apply the distributive property." },
+          { equation: "\\(a^2+ab+ab+b^2\\)", description: "Expand each multiplication." },
+          { equation: "\\(a^2+2ab+b^2\\)", description: "Combine like terms to reach the identity." }
+        ]
+      },
+
+      quadratic: {
+        title: "Quadratic equation",
+        steps: [
+          { equation: "\\(x^2-5x+6=0\\)", description: "Start with a quadratic equation." },
+          { equation: "\\(x^2-2x-3x+6=0\\)", description: "Split the middle term into two terms." },
+          { equation: "\\(x(x-2)-3(x-2)=0\\)", description: "Group terms and take common factors." },
+          { equation: "\\((x-2)(x-3)=0\\)", description: "Factorize the expression." },
+          { equation: "\\(x=2\\quad\\text{or}\\quad x=3\\)", description: "Set each factor equal to zero to find the roots." }
+        ]
+      },
+
+      calculus: {
+        title: "Calculus derivative",
+        steps: [
+          { equation: "\\(f(x)=x^2\\)", description: "Start with the function." },
+          { equation: "\\(f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}\\)", description: "Use the definition of the derivative." },
+          { equation: "\\(f'(x)=\\lim_{h\\to0}\\frac{(x+h)^2-x^2}{h}\\)", description: "Substitute the function into the definition." },
+          { equation: "\\(f'(x)=\\lim_{h\\to0}\\frac{2xh+h^2}{h}\\)", description: "Expand the square in the numerator." },
+          { equation: "\\(f'(x)=\\lim_{h\\to0}(2x+h)\\)", description: "Cancel the common factor h, for h not equal to zero." },
+          { equation: "\\(f'(x)=2x\\)", description: "Take the limit to obtain the derivative." }
+        ]
+      }
+    };
+
+    /* =========================================================
+       2. APPLICATION STATE
+       These variables remember the selected example, current
+       step and whether automatic playback is running.
+       ========================================================= */
+    let currentAnimation = "algebra";
+    let currentStep = 0;
+    let playbackTimer = null;
+    let isPlaying = false;
+    let renderRequest = 0;
+
+    /* Cache frequently used page elements. */
+    const equationElement = document.getElementById("equation");
+    const descriptionElement = document.getElementById("description");
+    const stepNumberElement = document.getElementById("stepNumber");
+    const progressFill = document.getElementById("progressFill");
+    const playStatus = document.getElementById("playStatus");
+    const animationName = document.getElementById("animationName");
+    const speedSlider = document.getElementById("speed");
+
+    /* =========================================================
+       3. MATHJAX LOADING
+       The page waits for the deferred MathJax library before
+       typesetting equations. If the CDN is unavailable, a clear
+       message is shown rather than leaving a broken preview.
+       ========================================================= */
+    function waitForMathJax() {
+      return new Promise((resolve, reject) => {
+        const started = Date.now();
+
+        const check = () => {
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            resolve();
+          } else if (Date.now() - started > 15000) {
+            reject(new Error("MathJax did not load. Check your internet connection."));
+          } else {
+            setTimeout(check, 100);
+          }
+        };
+
+        check();
+      });
+    }
+
+    /* =========================================================
+       4. RENDER THE CURRENT STEP
+       Clear the old MathJax output, insert the new expression,
+       typeset it, then update the description and progress.
+       A request counter prevents an older render finishing late
+       and replacing a newer equation.
+       ========================================================= */
+    async function showStep() {
+      const requestNumber = ++renderRequest;
+      const selected = animations[currentAnimation];
+      const step = selected.steps[currentStep];
+
+      equationElement.classList.remove("animate-in");
+
+      if (window.MathJax && window.MathJax.typesetClear) {
+        window.MathJax.typesetClear([equationElement]);
+      }
+
+      equationElement.textContent = step.equation;
+      void equationElement.offsetWidth;
+      equationElement.classList.add("animate-in");
+
+      descriptionElement.textContent = step.description;
+      stepNumberElement.textContent =
+        `Step ${currentStep + 1} / ${selected.steps.length}`;
+      animationName.textContent = selected.title;
+
+      const progress = selected.steps.length > 1
+        ? (currentStep / (selected.steps.length - 1)) * 100
+        : 100;
+      progressFill.style.width = `${progress}%`;
+
+      try {
+        await waitForMathJax();
+        if (requestNumber !== renderRequest) return;
+        await MathJax.typesetPromise([equationElement]);
+      } catch (error) {
+        if (requestNumber === renderRequest) {
+          equationElement.textContent = "Equation renderer unavailable. Connect to the internet and reload.";
+          console.error(error);
+        }
+      }
+    }
+
+    /* =========================================================
+       5. LOAD AN EXAMPLE
+       Stop playback, select the requested example and show step 1.
+       ========================================================= */
+    function loadExample(name) {
+      if (!animations[name]) return;
+      pauseAnimation();
+      currentAnimation = name;
+      currentStep = 0;
+      showStep();
+      playStatus.textContent = "Ready";
+    }
+
+    /* =========================================================
+       6. STEP NAVIGATION
+       Previous and next buttons move one step at a time.
+       ========================================================= */
+    function nextStep() {
+      const steps = animations[currentAnimation].steps;
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep();
+      } else {
+        pauseAnimation();
+        playStatus.textContent = "Completed";
+      }
+    }
+
+    function previousStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        showStep();
+        playStatus.textContent = "Paused";
+      }
+    }
+
+    /* =========================================================
+       7. PLAYBACK
+       The timer advances one equation step at a time. The speed
+       slider changes the delay between steps.
+       ========================================================= */
+    function playAnimation() {
+      if (isPlaying) return;
+
+      const steps = animations[currentAnimation].steps;
+      if (currentStep >= steps.length - 1) {
+        currentStep = 0;
+        showStep();
+      }
+
+      isPlaying = true;
+      playStatus.textContent = "Playing";
+
+      const speed = Number(speedSlider.value);
+      const interval = 2200 / speed;
+
+      playbackTimer = setInterval(() => {
+        const lastStep = animations[currentAnimation].steps.length - 1;
+
+        if (currentStep < lastStep) {
+          currentStep++;
+          showStep();
+        } else {
+          pauseAnimation();
+          playStatus.textContent = "Completed";
+        }
+      }, interval);
+    }
+
+    function pauseAnimation() {
+      if (playbackTimer !== null) {
+        clearInterval(playbackTimer);
+        playbackTimer = null;
+      }
+      isPlaying = false;
+      if (playStatus.textContent === "Playing") {
+        playStatus.textContent = "Paused";
+      }
+    }
+
+    function resetAnimation() {
+      pauseAnimation();
+      currentStep = 0;
+      showStep();
+      playStatus.textContent = "Ready";
+    }
+
+    /* =========================================================
+       8. FULLSCREEN
+       Fullscreen is requested for the preview area. Some browsers
+       require this action to be triggered by a user tap/click.
+       ========================================================= */
+    async function toggleFullscreen() {
+      const preview = document.getElementById("preview");
+
+      try {
+        if (!document.fullscreenElement) {
+          if (preview.requestFullscreen) {
+            await preview.requestFullscreen();
+          } else if (preview.webkitRequestFullscreen) {
+            preview.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (error) {
+        console.warn("Fullscreen is not available in this browser.", error);
+      }
+    }
+
+    /* =========================================================
+       9. CONNECT BUTTONS AND SETTINGS
+       Event listeners keep the HTML cleaner and make the controls
+       easier to maintain as the application grows.
+       ========================================================= */
+    document.querySelectorAll("[data-example]").forEach(button => {
+      button.addEventListener("click", () => {
+        loadExample(button.dataset.example);
+      });
+    });
+
+    document.getElementById("previousButton")
+      .addEventListener("click", previousStep);
+
+    document.getElementById("playButton")
+      .addEventListener("click", playAnimation);
+
+    document.getElementById("pauseButton")
+      .addEventListener("click", pauseAnimation);
+
+    document.getElementById("nextButton")
+      .addEventListener("click", nextStep);
+
+    document.getElementById("resetButton")
+      .addEventListener("click", resetAnimation);
+
+    document.getElementById("fullscreenButton")
+      .addEventListener("click", toggleFullscreen);
+
+    speedSlider.addEventListener("input", () => {
+      document.getElementById("speedValue").textContent =
+        `${Number(speedSlider.value).toFixed(1)}×`;
+
+      // Restart the timer at the newly selected speed if playing.
+      if (isPlaying) {
+        pauseAnimation();
+        playAnimation();
+      }
+    });
+
+    /* =========================================================
+       10. START THE APPLICATION
+       Wait until the document and deferred MathJax script are
+       ready, then display the first equation.
+       ========================================================= */
+    window.addEventListener("load", () => {
+      showStep();
+    });
+  </script>
+</body>
+</html>
