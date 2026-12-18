@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>MathMotion Studio V2.0</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#090d18;--panel:#121d30;--line:#2a3b56;--txt:#eef4ff;--muted:#9aabc5;--cyan:#5ce1e6;--blue:#718cff;--purple:#ae83ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1b3151,transparent 34%),radial-gradient(circle at 100% 15%,#261940,transparent 30%),var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Arial,sans-serif}
+.app{max-width:1150px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:47px;height:47px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple));color:#07111d;font-size:27px;font-weight:900}h1{font-size:clamp(21px,4vw,30px);margin:0}.sub{font-size:11px;letter-spacing:1.5px;color:var(--muted)}.version{font-size:12px;border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:#c4d3eb}
+.hero,.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#172640,#101929)}.hero{padding:22px;margin-bottom:17px}.hero h2{margin:0 0 8px;font-size:clamp(21px,4vw,28px)}.hero p{margin:0;color:var(--muted);line-height:1.6}.layout{display:grid;grid-template-columns:.9fr 1.25fr;gap:17px;align-items:start}.panel{padding:19px;min-width:0}.panel h3{margin:0 0 15px;font-size:17px}.label{display:block;margin:14px 0 7px;font-size:13px;color:#c4d3e8;font-weight:650}input,select{width:100%;padding:13px;border:1px solid #3a4d6a;border-radius:12px;background:#091321;color:var(--txt);font:inherit;outline:none}input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #5ce1e61c}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.chip{border:1px solid #3a4d6a;background:#1b2941;color:#d5e3f8;border-radius:30px;padding:7px 10px;font-size:12px}.chip:hover{border-color:var(--cyan)}.actions,.player{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(100deg,var(--cyan),#a0f2d0);color:#08121e;font-weight:800}.btn.alt{background:#202f49;border:1px solid #3a4d6a;color:#e0ebff}.btn:disabled{opacity:.4;cursor:not-allowed}.notice{display:none;margin-top:12px;background:#3b202d;border:1px solid #764355;border-radius:11px;padding:11px;color:#ffd8df;font-size:13px}.notice.show{display:block}.display{min-height:180px;border:1px solid #30435f;border-radius:15px;background:radial-gradient(circle at 50% 0%,#203456,#0a1323 72%);display:grid;place-items:center;text-align:center;padding:20px;overflow:auto}.math{font-size:clamp(22px,4vw,34px);max-width:100%;overflow-wrap:anywhere}.caption{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;min-height:38px;margin:11px 0}.track{height:7px;border-radius:20px;background:#293850;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .25s}.player{align-items:center}.player-info{margin-left:auto;color:var(--muted);font-size:12px}.speed{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:12px}.speed input{padding:0;accent-color:var(--cyan)}.steps{margin-top:19px}.steps h3{margin-bottom:10px}.step-list{display:grid;gap:8px}.step-item{display:flex;gap:10px;text-align:left;width:100%;padding:11px;background:#101b2c;color:#cbd9ed;border:1px solid #293b55;border-radius:12px}.step-item.active{border-color:var(--cyan);background:#142a3b}.num{width:25px;height:25px;flex:0 0 25px;border-radius:8px;display:grid;place-items:center;background:#263957;color:var(--cyan);font-size:12px;font-weight:800}.step-title{font-size:13px;font-weight:750;color:#eff5ff}.step-math{font-size:12px;color:#b5c6df;margin-top:4px;overflow-wrap:anywhere}footer{text-align:center;color:#7789a5;font-size:12px;padding:22px 0 5px}
+@media(max-width:790px){.app{padding:14px}.layout{grid-template-columns:1fr}.panel{padding:16px}.hero{padding:18px}}@media(max-width:420px){.logo{width:41px;height:41px}.sub{font-size:9px}.version{font-size:10px;padding:7px 9px}.player-info{width:100%;margin:0}.display{min-height:150px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">∑</div><div><h1>MathMotion Studio</h1><div class="sub">WHERE MATHEMATICS COMES ALIVE</div></div></div><div class="version">V2.0 · EQUATION LAB</div></header>
+<section class="hero"><h2>Turn equations into visual learning.</h2><p>Enter a supported equation, generate a sequence of mathematical steps, and play the explanation like an animation. A responsive learning prototype for mobile, tablet and desktop.</p></section>
+<main class="layout">
+<section class="panel"><h3>Equation workspace</h3>
+<label class="label" for="mode">Choose lesson type</label><select id="mode"><option value="linear">Solve a linear equation</option><option value="identity">Expand an algebraic identity</option><option value="quadratic">Factor a quadratic</option><option value="derivative">Differentiate a polynomial</option></select>
+<label class="label" for="equation">Your equation / expression</label><input id="equation" value="2x + 6 = 14" autocomplete="off" spellcheck="false">
+<div class="hint" id="hint">Format: ax + b = c. Example: 2x + 6 = 14.</div>
+<div class="label">Try an example</div><div class="chips">
+<button class="chip" data-mode="linear" data-value="2x + 6 = 14">2x + 6 = 14</button><button class="chip" data-mode="linear" data-value="5x - 3 = 17">5x − 3 = 17</button>
+<button class="chip" data-mode="identity" data-value="(x + 3)^2">(x + 3)²</button><button class="chip" data-mode="quadratic" data-value="x^2 + 5x + 6">x² + 5x + 6</button><button class="chip" data-mode="derivative" data-value="x^3 + 2x^2 - 4x">x³ + 2x² − 4x</button></div>
+<div class="actions"><button class="btn" id="generate">Generate animation</button><button class="btn alt" id="reset">Reset</button></div><div class="notice" id="notice" role="alert"></div>
+<div class="hint">V2.0 supports selected equation formats. It is an educational prototype, not a full symbolic algebra engine.</div></section>
+<section class="panel"><h3>Animation preview</h3><div class="display"><div class="math" id="math">\\(2x + 6 = 14\\)</div></div><div class="caption" id="caption">Press “Generate animation” to build your steps.</div><div class="track"><div class="bar" id="bar"></div></div>
+<div class="player"><button class="btn alt" id="prev" disabled>← Back</button><button class="btn" id="play" disabled>▶ Play</button><button class="btn alt" id="next" disabled>Next →</button><button class="btn alt" id="restart" disabled>↺ Start</button><span class="player-info" id="counter">0 / 0</span></div>
+<div class="speed"><label for="speed">Animation speed</label><input id="speed" type="range" min="500" max="2500" step="250" value="1250"><span id="speedText">1.25s</span></div>
+<div class="steps"><h3>Step-by-step explanation</h3><div class="step-list" id="list"><div class="hint">Your generated steps will appear here.</div></div></div></section></main>
+<footer>MathMotion Studio V2.0 · Educational prototype · Making Mathematics Visual</footer></div>
+<script>
+/* MathMotion Studio V2.0 — all application logic lives in this script.
+   MathJax is used only to render TeX notation. */
+
+const $=id=>document.getElementById(id);
+let steps=[],index=0,timer=null,playing=false;
+const hints={linear:'Format: ax + b = c. Example: 2x + 6 = 14.',identity:'Format: (x + a)^2 or (x - a)^2. Example: (x + 3)^2.',quadratic:'Monic quadratic: x^2 + bx + c. Example: x^2 + 5x + 6.',derivative:'Polynomial: x^n with plus/minus terms. Example: x^3 + 2x^2 - 4x.'};
+const examples={linear:'2x + 6 = 14',identity:'(x + 3)^2',quadratic:'x^2 + 5x + 6',derivative:'x^3 + 2x^2 - 4x'};
+const num=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(5)));
+function signTerm(n){return n===0?'':(n>0?' + ':' - ')+num(Math.abs(n))}
+function add(title,tex,explain){steps.push({title,tex,explain})}
+function err(message){throw new Error(message)}
+function linear(s){
+ const m=s.replace(/\s/g,'').match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d*)?)x([+-](?:\d+(?:\.\d*)?|\.\d+))?=([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/i);
+ if(!m)err('Enter a linear equation like 2x + 6 = 14.');
+ let a=m[1]===''||m[1]==='+'?1:m[1]==='-'?-1:Number(m[1]),b=m[2]?Number(m[2]):0,c=Number(m[3]);
+ if(![a,b,c].every(Number.isFinite)||a===0)err('Use valid numbers and a non-zero x coefficient.');
+ let rhs=c-b,x=rhs/a,ax=a===1?'':a===-1?'-':num(a);
+ add('Start with the equation',`${ax}x${signTerm(b)} = ${num(c)}`,'We want to isolate x and keep both sides balanced.');
+ if(b!==0)add(b>0?`Subtract ${num(b)} from both sides`:`Add ${num(-b)} to both sides`,`${ax}x = ${num(c)}${signTerm(-b)}`,'Undo the constant term using the same operation on both sides.');
+ if(a!==1)add(`Divide both sides by ${num(a)}`,`x = \\frac{${num(rhs)}}{${num(a)}}`,'Undo multiplication by the coefficient of x.');
+ add('Final answer',`\\boxed{x = ${num(x)}}`,'The variable is isolated. This is the solution.');
+ add('Check the solution',`${num(a)}(${num(x)})${signTerm(b)} = ${num(c)}`,`Substitution gives ${num(a*x+b)} = ${num(c)}.`);
+}
+function identity(s){
+ const m=s.replace(/\s/g,'').match(/^\(x([+-])(\d+(?:\.\d+)?)\)\^?2$/i);
+ if(!m)err('Enter (x + 3)^2 or (x - 4)^2.');
+ let a=Number(m[2]),sgn=m[1]==='+'?1:-1,k=2*a*sgn,c=a*a,op=sgn>0?'+':'-';
+ add('Start with the square',`(x ${op} ${num(a)})^2`,'Recognize the pattern (a ± b)².');
+ add('Apply the identity',`x^2 ${op} 2(x)(${num(a)}) + ${num(a)}^2`,'Use (a ± b)² = a² ± 2ab + b².');
+ add('Multiply and simplify',`x^2 ${k>0?'+':'-'} ${num(Math.abs(k))}x + ${num(c)}`,'Multiply the middle term and square the constant.');
+ add('Final expanded form',`\\boxed{x^2 ${k>0?'+':'-'} ${num(Math.abs(k))}x + ${num(c)}}`,'The expression is expanded and simplified.');
+}
+function quadratic(s){
+ const m=s.replace(/\s/g,'').replace(/−/g,'-').match(/^x\^?2([+-]\d+)x([+-]\d+)$/i);
+ if(!m)err('Enter a monic quadratic like x^2 + 5x + 6 using integer coefficients.');
+ let b=+m[1],c=+m[2],pair=null,limit=Math.abs(b)+Math.abs(c)+2;
+ for(let p=-limit;p<=limit&&!pair;p++)for(let q=p;q<=limit;q++)if(p+q===b&&p*q===c){pair=[p,q];break}
+ if(!pair)err('No integer factor pair found. Try x^2 + 5x + 6 or x^2 - 5x + 6.');
+ let [p,q]=pair,fac=n=>n<0?`(x - ${-n})`:`(x + ${n})`;
+ add('Write the quadratic',`x^2 ${b>=0?'+':'-'} ${Math.abs(b)}x ${c>=0?'+':'-'} ${Math.abs(c)}`,'Find two numbers whose sum is b and product is c.');
+ add('Find the factor pair',`p + q = ${b},\\quad pq = ${c}`,`The pair is ${p} and ${q}.`);
+ add('Split the middle term',`x^2 ${p>=0?'+':'-'} ${Math.abs(p)}x ${q>=0?'+':'-'} ${Math.abs(q)}x ${c>=0?'+':'-'} ${Math.abs(c)}`,'Rewrite the middle term using the factor pair.');
+ add('Factor the expression',`${fac(p)}${fac(q)}`,'Group terms and take out the common binomial.');
+ add('Final factorization',`\\boxed{${fac(p)}${fac(q)}}`,'The quadratic is expressed as two linear factors.');
+}
+function parsePoly(s){
+ s=s.replace(/\s/g,'').replace(/−/g,'-');if(!s)err('Enter a polynomial such as x^3 + 2x^2 - 4x.');
+ if(s[0]!=='-')s='+'+s;let parts=s.match(/[+-][^+-]+/g);if(!parts)err('Could not read this polynomial.');
+ return parts.map(t=>{let m=t.match(/^([+-])(?:(\d+(?:\.\d*)?|\.\d+))?(x)?(?:\^(\d+))?$/i);if(!m)err('Use terms such as 3x^2, -x or 7. Fractions and brackets are not supported.');
+ let has=!!m[3],co=(m[2]?+m[2]:(has?1:0))*(m[1]==='-'?-1:1),pow=has?(m[4]?+m[4]:1):0;return {co,pow}})
+}
+function polyTex(ts){
+ let arr=ts.filter(t=>t.co!==0);if(!arr.length)return '0';
+ return arr.map((t,i)=>{let a=Math.abs(t.co),c=t.pow===0||a!==1?num(a):'',x=t.pow===0?'':t.pow===1?'x':`x^{${t.pow}}`;return (t.co<0?(i?' - ':'-'):(i?' + ':''))+c+x}).join('');
+}
+function derivative(s){
+ let ts=parsePoly(s),ds=ts.map(t=>({co:t.co*t.pow,pow:Math.max(0,t.pow-1)}));
+ add('Start with the function',`f(x) = ${polyTex(ts)}`,'Differentiate each term separately.');
+ add('Use the power rule',`\\frac{d}{dx}(ax^n)=anx^{n-1}`,'Multiply each coefficient by the power, then reduce the power by one.');
+ add('Differentiate each term',`f'(x) = ${polyTex(ds)}`,'Apply the power rule to every term. Constants become zero.');
+ add('Final derivative',`\\boxed{f'(x) = ${polyTex(ds)}}`,'The derivative is simplified.');
+}
+async function renderMath(tex){$('math').innerHTML=`\\[${tex}\\]`;if(window.MathJax?.typesetPromise){try{MathJax.typesetClear?.([$ ('math')]);await MathJax.typesetPromise([$ ('math')])}catch(e){console.warn(e)}}}
+function stop(){clearInterval(timer);timer=null;playing=false;$('play').textContent='▶ Play'}
+function show(i){
+ if(!steps.length)return;index=Math.max(0,Math.min(i,steps.length-1));let s=steps[index];renderMath(s.tex);
+ $('caption').textContent=s.title+' — '+s.explain;$('bar').style.width=((index+1)/steps.length*100)+'%';$('counter').textContent=(index+1)+' / '+steps.length;
+ [...$('list').children].forEach((el,j)=>el.classList.toggle('active',j===index));
+ $('prev').disabled=index===0;$('next').disabled=index===steps.length-1;if(index===steps.length-1)stop();
+}
+function renderList(){
+ $('list').innerHTML='';steps.forEach((s,i)=>{let b=document.createElement('button');b.className='step-item';b.type='button';
+ let n=document.createElement('span');n.className='num';n.textContent=i+1;let wrap=document.createElement('span');wrap.style.minWidth='0';
+ let title=document.createElement('div');title.className='step-title';title.textContent=s.title;let math=document.createElement('div');math.className='step-math';math.textContent=s.tex.replace(/\\[a-z]+|[{}\\]/g,'');
+ wrap.append(title,math);b.append(n,wrap);b.onclick=()=>{stop();show(i)};$('list').append(b)})
+}
+function generate(){
+ stop();steps=[];$('notice').classList.remove('show');
+ try{let v=$('equation').value.trim();if(!v)err('Enter an equation or expression first.');
+ ({linear,identity,quadratic,derivative}[$('mode').value])(v);
+ renderList();show(0);['play','prev','next','restart'].forEach(id=>$(id).disabled=false);$('prev').disabled=true;$('next').disabled=steps.length<2;
+ }catch(e){$('notice').textContent=e.message;$('notice').classList.add('show');$('math').textContent='Equation not recognized';$('caption').textContent='Check the input format and try again.';$('list').innerHTML='<div class="hint">Fix the input and generate again.</div>';$('bar').style.width='0%';$('counter').textContent='0 / 0';['play','prev','next','restart'].forEach(id=>$(id).disabled=true)}
+}
+$('generate').onclick=generate;
+$('play').onclick=()=>{if(playing){stop();return}if(!steps.length)return;if(index===steps.length-1)show(0);playing=true;$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{if(index<steps.length-1)show(index+1);else stop()},+$('speed').value)};
+$('next').onclick=()=>{stop();show(index+1)};$('prev').onclick=()=>{stop();show(index-1)};$('restart').onclick=()=>{stop();show(0)};
+$('reset').onclick=()=>{stop();steps=[];$('equation').value='';$('math').textContent='Your next mathematical animation starts here.';$('caption').textContent='Enter an expression and generate your steps.';$('list').innerHTML='<div class="hint">Your generated steps will appear here.</div>';$('bar').style.width='0%';$('counter').textContent='0 / 0';$('notice').classList.remove('show');['play','prev','next','restart'].forEach(id=>$(id).disabled=true)};
+$('mode').onchange=()=>{$('hint').textContent=hints[$('mode').value];$('equation').value=examples[$('mode').value];$('notice').classList.remove('show')};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('mode').value=b.dataset.mode;$('hint').textContent=hints[b.dataset.mode];$('equation').value=b.dataset.value;$('notice').classList.remove('show')});
+$('speed').oninput=()=>{$('speedText').textContent=(+$('speed').value/1000).toFixed(2)+'s';if(playing){stop();$('play').click()}};
+$('play').disabled=$('prev').disabled=$('next').disabled=$('restart').disabled=true;
+</script></body></html>
